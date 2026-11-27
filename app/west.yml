@@ -6,6 +6,8 @@ manifest:
       url-base: https://github.com/zmkfirmware
     - name: personal
       url-base: https://github.com/rmskkn
+    - name: halfdane
+      url-base: https://github.com/halfdane
   projects:
     - name: zephyr
       remote: zmkfirmware
@@ -47,6 +49,13 @@ manifest:
       revision: 0de55f36bc720b5be3d8880dc856d4d78baf5214
       remote: personal
       path: modules/cirque
-
+    - name: zmk-input-processors
+      path: modules/zmk-input-processors
+      remote: halfdane
+      revision: main
+    - name: zmk-input-gestures
+      path: modules/zmk-input-gestures
+      remote: personal
+      revision: 52694e63ef1e27d73346b74dbfcbf9d9b889a129
   self:
     west-commands: scripts/west-commands.yml
