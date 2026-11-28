@@ -57,7 +57,7 @@ manifest:
     - name: zmk-input-gestures
       path: modules/zmk-input-gestures
       remote: personal
-      revision: a418d7a3406133d04836b708add1d5ee743f1940
+      revision: 0a00c099e6b324e2cb8835cde29e4c9de09e6794
   group-filter: [+optional]
   self:
     west-commands: scripts/west-commands.yml
