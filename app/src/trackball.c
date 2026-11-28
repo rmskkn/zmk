@@ -23,19 +23,14 @@ K_MSGQ_DEFINE(mouse_action_msgq, sizeof(struct mouse_input_report), 8, 4);
 K_THREAD_STACK_DEFINE(thread_stack, 1024);
 static struct k_thread thread_data;
 
-enum input_mode {
-    MOVE,
-    SCROLL,
-    SNIPE
-};
+enum input_mode { MOVE, SCROLL, SNIPE };
 static enum input_mode current_mode;
 
-__attribute__((unused))
-static void trackball_trigger_handler(const struct device *dev,
-                                        const struct sensor_trigger *trigger) {
-    //struct pmw3389_data *data = dev->data;
-    //set queue descriptor
-    //atomic_ptr_set(&data->out_q, &mouse_action_msgq);
+__attribute__((unused)) static void
+trackball_trigger_handler(const struct device *dev, const struct sensor_trigger *trigger) {
+    // struct pmw3389_data *data = dev->data;
+    // set queue descriptor
+    // atomic_ptr_set(&data->out_q, &mouse_action_msgq);
 }
 
 static void process_thread(void *arg1, void *arg2, void *arg3) {
@@ -43,20 +38,19 @@ static void process_thread(void *arg1, void *arg2, void *arg3) {
 
     while (1) {
         while (k_msgq_get(&mouse_action_msgq, &action, K_FOREVER) >= 0) {
-            //LOG_INF("X: %i, Y: %i, T: %lli", action.x, action.y, action.t);
+            // LOG_INF("X: %i, Y: %i, T: %lli", action.x, action.y, action.t);
             if ((action.x != 0) || (action.y != 0)) {
                 if (current_mode != SCROLL) {
                     if (action.x != 0) {
-                        input_report_rel(action.dev, INPUT_REL_X, action.x, !(action.y != 0), K_FOREVER);
+                        input_report_rel(action.dev, INPUT_REL_X, action.x, !(action.y != 0),
+                                         K_FOREVER);
                     }
                     if (action.y != 0) {
                         input_report_rel(action.dev, INPUT_REL_Y, action.y, true, K_FOREVER);
                     }
-                }
-                else if (current_mode == SNIPE) {
+                } else if (current_mode == SNIPE) {
                     /* fallthrough */
-                }
-                else {
+                } else {
                     input_report_rel(action.dev, INPUT_REL_WHEEL, -action.y, true, K_FOREVER);
                 }
             }
@@ -81,27 +75,25 @@ static void cycle_dpi() {
     LOG_INF("cycle dpi");
 }
 
-static void fast_dpi(void) {
-
-}
+static void fast_dpi(void) {}
 
 static int set_trackball_mode(enum input_mode mode) {
     if (mode != current_mode) {
         LOG_INF("input mode changed to %d", mode);
 
         switch (mode) {
-            case MOVE:
-                cycle_dpi();
-                break;
-            case SCROLL:
-                toggle_scroll();
-                break;
-            case SNIPE:
-                fast_dpi();
-                break;
-            default:
-                LOG_ERR("Unknown input mode");
-                return -1;
+        case MOVE:
+            cycle_dpi();
+            break;
+        case SCROLL:
+            toggle_scroll();
+            break;
+        case SNIPE:
+            fast_dpi();
+            break;
+        default:
+            LOG_ERR("Unknown input mode");
+            return -1;
         }
         current_mode = mode;
     }
@@ -109,8 +101,8 @@ static int set_trackball_mode(enum input_mode mode) {
     return 0;
 }
 
-//ZMK_LISTENER(layer_state_listener, layer_state_listener_cb);
-//ZMK_SUBSCRIPTION(layer_state_listener, zmk_layer_state_changed);
+// ZMK_LISTENER(layer_state_listener, layer_state_listener_cb);
+// ZMK_SUBSCRIPTION(layer_state_listener, zmk_layer_state_changed);
 
 static int key_listener(const zmk_event_t *eh) {
     struct zmk_position_state_changed *kc_state;
@@ -133,8 +125,7 @@ static int key_listener(const zmk_event_t *eh) {
 ZMK_LISTENER(zmk_trackball_key, key_listener);
 ZMK_SUBSCRIPTION(zmk_trackball_key, zmk_position_state_changed);
 
-static int trackball_init(void)
-{
+static int trackball_init(void) {
     trackball = DEVICE_DT_GET(MOTION_SENSOR_NODE);
     if (trackball == NULL) {
         LOG_ERR("Error getting trackball device");
@@ -152,18 +143,14 @@ static int trackball_init(void)
 
     struct sensor_value val = {.val1 = (int32_t)(uint32_t)&mouse_action_msgq};
     if (sensor_attr_set(trackball, SENSOR_CHAN_ALL, PMW3389_ATTR_SET_PIPE, &val) < 0) {
-		LOG_ERR("Cannot set msg pipe");
-		return 0;
-	}
+        LOG_ERR("Cannot set msg pipe");
+        return 0;
+    }
 
-    if (k_thread_create(&thread_data,
-                   thread_stack,
-                   K_THREAD_STACK_SIZEOF(thread_stack),
-                   process_thread,
-                   NULL, NULL, NULL,
-                   5, // prio
-                   0,
-                   K_FOREVER) != 0) {
+    if (k_thread_create(&thread_data, thread_stack, K_THREAD_STACK_SIZEOF(thread_stack),
+                        process_thread, NULL, NULL, NULL,
+                        5, // prio
+                        0, K_FOREVER) != 0) {
         k_thread_start(&thread_data);
     }
 
@@ -171,4 +158,3 @@ static int trackball_init(void)
 }
 
 SYS_INIT(trackball_init, POST_KERNEL, CONFIG_APPLICATION_INIT_PRIORITY);
-
