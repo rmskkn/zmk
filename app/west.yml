@@ -50,10 +50,6 @@ manifest:
       remote: personal
       revision: b9c2a96da6e8e1ae69fe75a908ad113a0c74f3e9
       path: modules/pmw3389
-    - name: cirque-input-module
-      revision: 0de55f36bc720b5be3d8880dc856d4d78baf5214
-      remote: personal
-      path: modules/cirque
     - name: zmk-input-processors
       path: modules/zmk-input-processors
       remote: halfdane
@@ -61,7 +57,7 @@ manifest:
     - name: zmk-input-gestures
       path: modules/zmk-input-gestures
       remote: personal
-      revision: 52694e63ef1e27d73346b74dbfcbf9d9b889a129
+      revision: a418d7a3406133d04836b708add1d5ee743f1940
   group-filter: [+optional]
   self:
     west-commands: scripts/west-commands.yml
