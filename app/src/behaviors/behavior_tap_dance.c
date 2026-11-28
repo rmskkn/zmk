@@ -21,14 +21,14 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
 #if DT_HAS_COMPAT_STATUS_OKAY(DT_DRV_COMPAT)
 
-#define ZMK_BHV_TAP_DANCE_MAX_HELD 10
+#define ZMK_BHV_TAP_DANCE_MAX_HELD CONFIG_ZMK_BEHAVIOR_TAP_DANCE_MAX_HELD
 
 #define ZMK_BHV_TAP_DANCE_POSITION_FREE UINT32_MAX
 
 struct behavior_tap_dance_config {
     uint32_t tapping_term_ms;
     size_t behavior_count;
-    struct zmk_behavior_binding *behaviors;
+    const struct zmk_behavior_binding *behaviors;
 };
 
 struct active_tap_dance {
@@ -261,10 +261,10 @@ static int behavior_tap_dance_init(const struct device *dev) {
     {LISTIFY(DT_INST_PROP_LEN(node, bindings), _TRANSFORM_ENTRY, (, ), DT_DRV_INST(node))}
 
 #define KP_INST(n)                                                                                 \
-    static struct zmk_behavior_binding                                                             \
+    static const struct zmk_behavior_binding                                                       \
         behavior_tap_dance_config_##n##_bindings[DT_INST_PROP_LEN(n, bindings)] =                  \
             TRANSFORMED_BINDINGS(n);                                                               \
-    static struct behavior_tap_dance_config behavior_tap_dance_config_##n = {                      \
+    static const struct behavior_tap_dance_config behavior_tap_dance_config_##n = {                \
         .tapping_term_ms = DT_INST_PROP(n, tapping_term_ms),                                       \
         .behaviors = behavior_tap_dance_config_##n##_bindings,                                     \
         .behavior_count = DT_INST_PROP_LEN(n, bindings)};                                          \
